@@ -629,3 +629,12 @@ nouvelle attente) avant toute autre action.
 Seul auth11 est traité. auth-prod2 et gpauth gardent leur WAR actuel ; à
 aligner avant toute bascule entre nœuds (aucun risque de désérialisation :
 le flowScope ne reçoit que des types JDK).
+
+## 8. Mise en service du 17/12/2026 sur auth11 : écarts constatés
+
+- La pastille comptait 3 commits (a3f292e, 0dc77b0, 0beed20), pas 2 : sans effet sur le correctif.
+- Conflit au `cherry-pick` dans `custom_messages.properties` (textes de la pastille et du correctif ajoutés au même endroit) : les deux blocs gardés, marqueurs retirés.
+- La modification de la pastille a été faite par un `awk` contrôlé (ligne `<details class="ua-aide" th:if=` unique) puis commitée seule (c534c92 sur la branche locale `feature/aide-ouverture-auto-prod`).
+- **Compilation** : `AbstractCasWebflowConfigurer` est dans `cas-server-core-webflow-api`, présent dans le WAR mais pas déclaré pour la compilation. Ligne ajoutée dans `build.gradle` (modification locale d'auth11), juste après `cas-server-support-thymeleaf` : `implementation "org.apereo.cas:cas-server-core-webflow-api"` (version fixée par le BOM). Liste des bibliothèques du WAR identique à celle du WAR en service ; version 7.3.8.3 inchangée. WAR sha256 `2e57d677b29b60e65305fa07679c40e6d134bbe50f85e2a073b59cc453181c95`.
+- **Tomcat** tournait hors systemd (lancé à la main le 13/12, `cas.service` activée mais arrêtée, `tomcat.service` désactivée). Arrêt par `shutdown.sh`, puis démarrage par `systemctl start cas` : CAS tourne désormais sous `cas.service`. Les étapes 7.5 et 7.8 (`U=tomcat`) ne s'appliquent plus : utiliser `cas`.
+- Coupure réelle : 09:57:03 → 09:57:50 (47 s). Page au thème ua-aide : 200, pastille fermée au premier affichage.
