@@ -267,8 +267,8 @@ fermé à tort.
 ### 7.2 Application du correctif sur une nouvelle branche locale
 
 Crée `feature/aide-ouverture-auto-prod` depuis `feature/aide-pastille`
-(les modifications locales suivent, sans être touchées) et y reporte le
-commit du correctif par `cherry-pick`. Le bloc refuse de continuer si
+(les modifications locales suivent, sans être touchées) et y reporte les
+commits du correctif par `cherry-pick`. Le bloc refuse de continuer si
 l'index n'est pas vide ou si une modification locale porte sur un fichier
 du correctif. Il vérifie ensuite, par `cmp`, que `build.gradle` et
 `gradle.properties` sont identiques aux copies de 7.1.
@@ -297,7 +297,8 @@ test -f src/main/java/fr/univ_antilles/cas/aide/UaAideOuvertureConfiguration.jav
 )
 ```
 
-Attendu : le commit « feat(ua-aide): ouverture automatique… » au-dessus des
+Attendu : les 2 commits du correctif (« feat(ua-aide): ouverture
+automatique… » et « fix(aide-auto): procédure auth11… ») au-dessus des
 2 commits de la pastille ; `git status` = toujours ` M build.gradle` et
 ` M gradle.properties` ; `cmp` silencieux.
 
