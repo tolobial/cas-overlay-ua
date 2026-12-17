@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!--
+  Ouverture automatique de la pastille « Aide » (thème ua-aide).
+
+  Fragment AUTONOME, sans JavaScript et sans style en ligne (CSP inchangée).
+  Le booléen uaAideOuverte est posé dans le flowScope du webflow par
+  fr.univ_antilles.cas.aide.UaAideCompteurEchecsAction, côté serveur, après
+  N échecs (cas.custom.properties.ua-aide-seuil-echecs, défaut 3).
+  Absent (premier affichage, autre thème, fonction désactivée) : rien n'est rendu.
+
+  Utilisation, dans le panneau de la pastille (à l'intérieur du <details>) :
+    <div th:replace="~{fragments/ua-aide-ouverture :: message}"></div>
+
+  Et sur le <details> de la pastille, ajouter l'attribut :
+    th:open="${uaAideOuverte}"
+
+  Le texte ne dit jamais pourquoi l'authentification a échoué.
+  Clé : ua.aide.ouverture.message (custom_messages_fr.properties) ; texte par
+  défaut ci-dessous si la clé est absente.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<body>
+<p th:fragment="message"
+   th:if="${uaAideOuverte}"
+   class="ua-aide-ouverture"
+   role="status"
+   th:text="${#messages.msgOrNull('ua.aide.ouverture.message')} ?: 'Vous rencontrez des difficultés ? Un opérateur de la DSIN peut vous aider.'">Vous rencontrez des difficultés ? Un opérateur de la DSIN peut vous aider.</p>
+</body>
+</html>
