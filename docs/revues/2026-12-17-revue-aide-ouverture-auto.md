@@ -145,7 +145,7 @@ Vérifié, conforme :
 ### BLOQUANT
 
 **B1 — Procédure § 7.1/7.3 : risque de rétrogradation de CAS (7.3.8.3 → 7.3.7).**
-`gradle.properties` l. 12 de `origin/7.3` (donc de `feature/aide-pastille` et de
+`gradle.properties` l. 11 de `origin/7.3` (donc de `feature/aide-pastille` et de
 cette branche) contient `cas.version=7.3.7`. D'après les notes du projet, le WAR
 en service sur auth11 depuis le 30/09/2026 est en **7.3.8.3** (correctif de
 l'avis CERTFR-2026-AVI-1150, RCE). Si la montée de version n'est pas dans
