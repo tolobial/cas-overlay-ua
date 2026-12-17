@@ -10,6 +10,7 @@ import org.springframework.webflow.definition.registry.FlowDefinitionRegistry;
 import org.springframework.webflow.engine.Flow;
 import org.springframework.webflow.engine.TransitionableState;
 import org.springframework.webflow.engine.builder.support.FlowBuilderServices;
+import org.springframework.webflow.execution.Action;
 
 /**
  * Accroche le compteur d'échecs de la pastille d'aide dans le webflow CAS.
@@ -32,6 +33,11 @@ import org.springframework.webflow.engine.builder.support.FlowBuilderServices;
  * Si un état n'est pas trouvé, on journalise un avertissement et on ne
  * touche à rien. AbstractCasWebflowConfigurer.initialize() intercepte de
  * toute façon les exceptions de doInitialize().
+ *
+ * Idempotent : le plan d'exécution du webflow est @RefreshScope ; après un
+ * /actuator/refresh, les configurers sont rejoués sur les mêmes instances
+ * de Flow. On ne pose donc pas une seconde action si elle est déjà là
+ * (sinon chaque échec compterait double).
  */
 public class UaAideOuvertureWebflowConfigurer extends AbstractCasWebflowConfigurer {
 
@@ -74,6 +80,12 @@ public class UaAideOuvertureWebflowConfigurer extends AbstractCasWebflowConfigur
             LOGGER.warn("Aide : état [{}] introuvable dans le flow [{}], compteur non posé",
                 CasWebflowConstants.STATE_ID_REAL_SUBMIT, nomFlow);
             return;
+        }
+        for (final Action deja : etat.getExitActionList()) {
+            if (deja instanceof UaAideCompteurEchecsAction) {
+                LOGGER.debug("Aide : compteur déjà posé sur [{}/{}]", nomFlow, CasWebflowConstants.STATE_ID_REAL_SUBMIT);
+                return;
+            }
         }
         etat.getExitActionList().add(new UaAideCompteurEchecsAction(evenementEchec, seuil));
         LOGGER.info("Aide : compteur posé sur [{}/{}] (événement [{}], seuil {})",
